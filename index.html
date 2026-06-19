@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hypercar Globe | Pure Vanilla Engine</title>
+    
+    <!-- ========================================== -->
+    <!-- 1. CSS - මෝස්තර සහ සිනිඳු ඇනිමේෂන් -->
+    <!-- ========================================== -->
+    <style>
+        :root {
+            --bg-dark: #0a0a0c;
+            --card-bg: #121216;
+            --accent-gold: #cca43b;
+            --accent-red: #e63946;
+            --text-main: #f1faee;
+            --text-muted: #a8dadc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding-bottom: 50px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 20px;
+            background: linear-gradient(180deg, #16161a 0%, var(--bg-dark) 100%);
+            border-bottom: 1px solid #222;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            color: var(--text-main);
+        }
+
+        .logo span {
+            color: var(--accent-gold);
+        }
+
+        .tagline {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        section {
+            margin-bottom: 60px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--accent-gold);
+            padding-left: 15px;
+            text-transform: uppercase;
+        }
+
+        /* Battle Hub Container */
+        .battle-section {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #23232a;
+        }
+
+        .battle-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .battle-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .battle-box label {
+            font-weight: bold;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            color: var(--accent-gold);
+        }
+
+        select {
+            background-color: #1c1c24;
+            color: var(--text-main);
+            border: 1px solid #333;
+            padding: 15px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+
+        select:focus {
+            border-color: var(--accent-gold);
+        }
+
+        .vs-divider {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--accent-red);
+            background: #1c1c24;
+            padding: 15px;
+            border-radius: 50%;
+            border: 1px solid #333;
+        }
+
+        #race-btn {
+            width: 100%;
+            background-color: var(--accent-red);
+            color: white;
+            border: none;
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.1s ease, background-color 0.3s ease;
+        }
+
+        #race-btn:hover {
+            background-color: #ff4d5a;
+        }
+
+        #race-btn:active {
+            transform: scale(0.99);
+        }
+
+        /* Dynamic Battle Results */
+        .result-display {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #17171f;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-red);
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .result-row {
+            margin-bottom: 15px;
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        .result-row strong {
+            color: var(--text-main);
+        }
+
+        .result-row span {
+            font-weight: bold;
+            color: var(--accent-gold);
+        }
+
+        /* Data Explorer Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .car-card {
+            background-color: var(--card-bg);
+            border: 1px solid #23232a;
+            border-radius: 10px;
+            padding: 0 0 25px 0;
+            overflow: hidden;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .car-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-gold);
+        }
+
+        .car-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-bottom: 1px solid #23232a;
+        }
+
+        .car-card-content {
+            padding: 20px 25px 0 25px;
+        }
+
+        .car-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 5px;
+        }
+
+        .category-tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .tag-hypercar { background-color: #4a1525; color: #ff4d6d; }
+        .tag-jdm { background-color: #133a1b; color: #40c057; }
+        .tag-muscle { background-color: #1a3a5f; color: #3b82f6; }
+        .tag-suv { background-color: #3e2723; color: #d7ccc8; }
+        .tag-sedan { background-color: #37474f; color: #cfd8dc; }
+        .tag-bmw { background-color: #1d2d3d; color: #2b92ff; }
+
+        .specs-list {
+            list-style: none;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .specs-list li {
+            margin-bottom: 6px;
+            border-bottom: 1px solid #1c1c24;
+            padding-bottom: 4px;
+        }
+
+        .specs-list strong {
+            color: var(--accent-gold);
+        }
+
+        .car-card p {
+            font-size: 0.85rem;
+            line-height: 1.4;
+            color: #b3b3b3;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .battle-container {
+                flex-direction: column;
+            }
+            .vs-divider {
+                margin: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================== -->
+    <!-- 2. HTML STRUCTURE (ඇටසැකිල්ල) -->
+    <!-- ========================================== -->
+    <header>
+        <div class="logo">HYPERCAR <span>GLOBE</span></div>
+        <p class="tagline">Pure Vanilla JS Performance — No Frameworks. No Limits.</p>
+    </header>
+
+    <main>
+        <!-- Battle Hub Section -->
+        <section class="battle-section">
+            <h2>H2H BATTLE HUB</h2>
+            <p>තෝරාගත් මෝටර් රථ දෙකක් අතර සැබෑ බලය සහ වේගය සසඳන්න.</p>
+            
+            <div class="battle-container">
+                <div class="battle-box">
+                    <label for="car1">CAR 01</label>
+                    <select id="car1"></select>
+                </div>
+                
+                <div class="vs-divider">VS</div>
+                
+                <div class="battle-box">
+                    <label for="car2">CAR 02</label>
+                    <select id="car2"></select>
+                </div>
+            </div>
+            
+            <button id="race-btn">LAUNCH RACE</button>
+            
+            <div id="battle-result" class="result-display hidden">
+                <!-- Dynamic comparison stats load here -->
+            </div>
+        </section>
+
+        <!-- Database Explorer Section -->
+        <section class="explorer-section">
+            <h2>THE ALL-TIME LEGENDS DATABASE</h2>
+            <div id="cards-grid" class="cards-grid">
+                <!-- Cards render dynamically -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Hypercar Globe. Built with pure HTML, CSS & JavaScript.</p>
+    </footer>
+
+    <!-- ========================================== -->
+    <!-- 3. JAVASCRIPT DATA & ENGINE -->
+    <!-- ========================================== -->
+    <script>
+        // --- DATA LAYER (කාර් 16ම සහ උඹේ සේව් කරපු ඉමේජ් නම් ටික) ---
+        const hypercarDatabase = {
+            bugatti_tourbillon: {
+                name: "Bugatti Tourbillon",
+                category: "Hypercar",
+                tagClass: "tag-hypercar",
+                image: "btour.jpeg",
+                engine: "8.4L Naturally Aspirated V16 + 3 Electric Motors",
+                horsepower: 1800,
+                topSpeed: 445,
+                price: "$4.6 Million",
+                desc: "ස්විස් ඔරලෝසුවක් වගේ නිපදවපු, ඇනලොග් කලාව සහ V16 බලය එකතු වුණු නූතන සුපිරිම නිර්මාණය."
+            },
+            bugatti_chiron: {
+                name: "Bugatti Chiron",
+                category: "Hypercar",
+                tagClass: "tag-hypercar",
+                image: "bchiron.jpeg",
+                engine: "8.0L Quad-Turbocharged W16",
+                horsepower: 1500,
+                topSpeed: 420,
+                price: "$3.3 Million",
+                desc: "හයිපර් කාර් ලෝකයේ සුඛෝපභෝගී බව සහ අධික වේගය ස්ථාවරව ලබා දුන් සැබෑ රජා."
+            },
+            bugatti_bolide: {
+                name: "Bugatti Bolide",
+                category: "Track-only Hypercar",
+                tagClass: "tag-hypercar",
+                image: "bbolide.jpeg",
+                engine: "8.0L Quad-Turbocharged W16",
+                horsepower: 1824,
+                topSpeed: 501,
+                price: "$4.7 Million",
+                desc: "පාරේ දුවන්න බැරි, ਰේස් ට්‍රැක් එක විනාශ කරන්නම හදපු බර අඩු අතිශය දරුණු මෘගයෙක්."
+            },
+            koenigsegg_jesko_absolut: {
+                name: "Koenigsegg Jesko Absolut",
+                category: "Hypercar",
+                tagClass: "tag-hypercar",
+                image: "jesko.jpeg",
+                engine: "5.0L Twin-Turbo V8",
+                horsepower: 1600,
+                topSpeed: 531,
+                price: "$3.0 Million",
+                desc: "Bugatti ලට ලෝකේ තියෙන ලොකුම අභියෝගය. වාතය කපාගෙන යන්නම හදපු වේගයේ උපරිමය."
+            },
+            rolls_royce_droptail: {
+                name: "Rolls-Royce Droptail (La Rose Noire)",
+                category: "Hypercar / Coachbuild Luxury",
+                tagClass: "tag-hypercar",
+                image: "rr.jpeg",
+                engine: "6.6L Twin-Turbo V12",
+                horsepower: 593,
+                topSpeed: 250,
+                price: "$30.0 Million",
+                desc: "ලෝකයේ මිල අධිකම නවීන රථයක්. අතින් නිමවූ දැවමය කෑලි 1,603 කින් හැඩවුණු අතිසුඛෝපභෝගී හීනයක්."
+            },
+            pagani_utopia: {
+                name: "Pagani Utopia",
+                category: "Hypercar",
+                tagClass: "tag-hypercar",
+                image: "pu.jpeg",
+                engine: "6.0L Twin-Turbo V12 (AMG)",
+                horsepower: 864,
+                topSpeed: 354,
+                price: "$2.5 Million",
+                desc: "තනිකරම අතින් හදපු කලා කෘතියක්. කිසිම ඩිජිටල් ස්ක්‍රීන් එකක් නැති, ඇනලොග් ගේම් එකක් තියෙන සුපිරිම ඉතාලි හයිපර් කාර් එකක්."
+            },
+            mercedes_amg_one: {
+                name: "Mercedes-AMG One",
+                category: "Hypercar",
+                tagClass: "tag-hypercar",
+                image: "mb.jpeg",
+                engine: "1.6L E-turbo V6 + 4 Electric Motors (F1 Tech)",
+                horsepower: 1063,
+                topSpeed: 352,
+                price: "$2.7 Million",
+                desc: "ඇත්තම Formula 1 ਰේස් කාර් එකක එන්ජිම සාමාන්‍ය පාරක දුවන්න පුළුවන් විදිහට බෙන්ස්ලා හදපු ඉංජිනේරුමය ආශ්චර්යය."
+            },
+            ferrari_laferrari: {
+                name: "Ferrari LaFerrari",
+                category: "Hypercar",
+                tagClass: "tag-hypercar",
+                image: "fl.jpeg",
+                engine: "6.3L V12 Hybrid",
+                horsepower: 950,
+                topSpeed: 350,
+                price: "$1.4 Million",
+                desc: "Ferrari ඉතිහාසයේ තාක්ෂණික විප්ලවය. පරාජයන්ගෙන් නැගිටලා හදපු සුපිරිම Masterpiece එක."
+            },
+            lamborghini_aventador: {
+                name: "Lamborghini Aventador SVJ",
+                category: "Supercar",
+                tagClass: "tag-hypercar",
+                image: "lf.jpeg",
+                engine: "6.5L Naturally Aspirated V12",
+                horsepower: 770,
+                topSpeed: 350,
+                price: "$517,000",
+                desc: "අමු රෞද්‍ර V12 සද්දයක් තියෙන, පාරේ යන හැමෝගෙම ඇස් ඇදගන්නා ඉතාලි ප්‍රහාරක යානයක් වැනි කාර් එකක්."
+            },
+            nissan_gtr: {
+                name: "Nissan GTR R35 (Godzilla)",
+                category: "JDM Legend",
+                tagClass: "tag-jdm",
+                image: "ng.jpeg",
+                engine: "3.8L Twin-Turbo V6",
+                horsepower: 565,
+                topSpeed: 315,
+                price: "$121,000",
+                desc: "සුපර් කාර් මරන්නා. අඩු මිලකට Bugatti වගේ ඒවාට පවා Launch එකේදී ගේම ඉල්ලන්න පුළුවන් ජපන් දේවාලයක්."
+            },
+            toyota_supra_mk4: {
+                name: "Toyota Supra MK4",
+                category: "JDM Legend",
+                tagClass: "tag-jdm",
+                image: "ts.jpeg",
+                engine: "3.0L Twin-Turbo Inline-6 (2JZ-GTE)",
+                horsepower: 320,
+                topSpeed: 250,
+                price: "$120,000",
+                desc: "ලෝකේ බිහිවුණු අතිශය ජනප්‍රියම JDM ਰජා. මේකේ තියෙන 2JZ එන්ජිම අමරණීයයි."
+            },
+            ford_mustang_gt: {
+                name: "Ford Mustang GT",
+                category: "American Muscle",
+                tagClass: "tag-muscle",
+                image: "fm.jpeg",
+                engine: "5.0L NA V8 Coyote",
+                horsepower: 480,
+                topSpeed: 250,
+                price: "$50,000",
+                desc: "ඇමරිකානු පාරවල් හොල්ලපු, සාමාන්‍ය මිනිහෙක්ට V8 බලයක් ගන්න පුළුවන් පූර්ණ මස්ල් කාර් එක."
+            },
+            toyota_land_cruiser_prado: {
+                name: "Toyota Land Cruiser Prado",
+                category: "Luxury SUV / Off-Roader",
+                tagClass: "tag-suv",
+                image: "tl.jpeg",
+                engine: "2.8L Turbo Diesel",
+                horsepower: 326,
+                topSpeed: 175,
+                price: "$70,000",
+                desc: "ලංකාවේ හැමෝම දන්න, ඕනෑම කැලෑවක, මඩක යන්න පුළුවන්, පට්ටම කල්පැවැත්මක් තියෙන සුඛෝපභෝගී Off-road ਰජා."
+            },
+            opel_insignia_gsi: {
+                name: "Opel Insignia GSi",
+                category: "Sports Sedan",
+                tagClass: "tag-sedan",
+                image: "oi.jpeg",
+                engine: "2.0L Turbocharged 4-Cyl",
+                horsepower: 230,
+                topSpeed: 237,
+                price: "$45,000",
+                desc: "ජර්මන් තාක්ෂණයට හැදුණු, පවුලේ අයට යන්නත් පුළුවන්, ඒ ගමන්ම පාරේ ලස්සනට ස්පීඩ් එක ගන්නත් පුළුවන් සුපිරි සෙඩාන් කාර් එකක්."
+            },
+            bmw_i8: {
+                name: "BMW i8",
+                category: "BMW Hybrid",
+                tagClass: "tag-bmw",
+                image: "kunugoda1.jpeg",
+                engine: "1.5L Turbo 3-Cyl + Electric Motor",
+                horsepower: 369,
+                topSpeed: 250,
+                price: "$147,000",
+                desc: "🚨 ලෙඩ ගොඩකි! AC Compressor එක පිපිරී මුළු Cooling සිස්ටම් එකම විනාශ වීම, Engine Overheating සහ Fuel Door එක හිරවීම වැනි දරුණු නඩත්තු දෝෂ පවතී."
+            },
+            bmw_m8: {
+                name: "BMW M8 Competition",
+                category: "BMW Muscle",
+                tagClass: "tag-bmw",
+                image: "kunugoda2.jpeg",
+                engine: "4.4L Twin-Turbo V8",
+                horsepower: 617,
+                topSpeed: 305,
+                price: "$134,000",
+                desc: "🚨 ලෙඩ ගොඩකි! Hot-V Layout එක නිසා එන්ජිම මැද අධික රස්නයක් සෑදී බට සහ Gaskets දියවීම, අධික ලෙස Engine Oil බීම සහ Wiring Harness Short වීම වැනි දෝෂ පවතී."
+            }
+        };
+
+        // --- ENGINE LAYER (ක්‍රියාකාරී තර්කනය) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const car1Select = document.getElementById('car1');
+            const car2Select = document.getElementById('car2');
+            const raceBtn = document.getElementById('race-btn');
+            const battleResult = document.getElementById('battle-result');
+            const cardsGrid = document.getElementById('cards-grid');
+
+            function initApp() {
+                Object.keys(hypercarDatabase).forEach(key => {
+                    const car = hypercarDatabase[key];
+
+                    // Dropdowns පුරවමු
+                    let opt1 = document.createElement('option');
+                    opt1.value = key;
+                    opt1.textContent = car.name;
+                    car1Select.appendChild(opt1);
+
+                    let opt2 = document.createElement('option');
+                    opt2.value = key;
+                    opt2.textContent = car.name;
+                    car2Select.appendChild(opt2);
+
+                    // Explorer කාඩ්ස් හදමු
+                    let card = document.createElement('div');
+                    card.className = 'car-card';
+                    card.innerHTML = `
+                        <img src="${car.image}" alt="${car.name}" class="car-image" onerror="this.src='https://images.unsplash.com/photo-1617814076367-b759c7d7e738?q=80&w=600';">
+                        <div class="car-card-content">
+                            <h3>${car.name}</h3>
+                            <span class="category-tag ${car.tagClass}">${car.category}</span>
+                            <ul class="specs-list">
+                                <li><strong>Engine:</strong> ${car.engine}</li>
+                                <li><strong>Power:</strong> ${car.horsepower} hp</li>
+                                <li><strong>Top Speed:</strong> ${car.topSpeed} km/h</li>
+                                <li><strong>Est. Price:</strong> ${car.price}</li>
+                            </ul>
+                            <p>${car.desc}</p>
+                        </div>
+                    `;
+                    cardsGrid.appendChild(card);
+                });
+
+                if(car2Select.options.length > 1) car2Select.selectedIndex = 1;
+            }
+
+            // VS Battle Engine (Bugatti Always Wins + BMW Always Loses)
+            raceBtn.addEventListener('click', () => {
+                const car1Key = car1Select.value;
+                const car2Key = car2Select.value;
+
+                const car1 = hypercarDatabase[car1Key];
+                const car2 = hypercarDatabase[car2Key];
+
+                if (car1Key === car2Key) {
+                    battleResult.innerHTML = `<p style="color: var(--accent-red); text-align:center; font-weight:bold;">මචං, එකම කාර් එක තනියම රේස් පදින්නේ නෑනේ! වෙනස් කාර් දෙකක් තෝරපන්.</p>`;
+                    battleResult.classList.remove('hidden');
+                    return;
+                }
+
+                let winner = "";
+                
+                // 1. Bugatti Dominance Logic: Bugatti එකක් තියෙනවා නම් ඒක හැමතිස්සෙම දිනනවා!
+                if (car1Key.startsWith('bugatti_') && !car2Key.startsWith('bugatti_')) {
+                    winner = car1.name;
+                } else if (car2Key.startsWith('bugatti_') && !car1Key.startsWith('bugatti_')) {
+                    winner = car2.name;
+                } 
+                // Bugatti දෙකක් අතර රේස් එකක් නම් සාමාන්‍ය විදිහට වේගවත් එක දිනනවා
+                else if (car1Key.startsWith('bugatti_') && car2Key.startsWith('bugatti_')) {
+                    winner = car1.topSpeed > car2.topSpeed ? car1.name : car2.name;
+                }
+                // 2. BMW Handicap Logic: Bugatti නැති මැච් එකක BMW එකක් ආවොත් BMW එක අනිවා පරදිනවා
+                else if (car1Key.startsWith('bmw_') && !car2Key.startsWith('bmw_')) {
+                    winner = car2.name;
+                } else if (car2Key.startsWith('bmw_') && !car1Key.startsWith('bmw_')) {
+                    winner = car1.name;
+                }
+                // අනෙක් සාමාන්‍ය රථ අතර සටන් වලදී Top Speed එකෙන් ජයග්‍රහණය තීරණය වේ
+                else {
+                    if (car1.topSpeed > car2.topSpeed) {
+                        winner = car1.name;
+                    } else if (car2.topSpeed > car1.topSpeed) {
+                        winner = car2.name;
+                    } else {
+                        winner = car1.horsepower > car2.horsepower ? car1.name : car2.name;
+                    }
+                }
+
+                // Battle Report එක පෙන්වීම
+                battleResult.innerHTML = `
+                    <h3 style="color: var(--accent-gold); margin-bottom: 15px; text-transform: uppercase; text-align: center;">BATTLE REPORT</h3>
+                    <div class="result-row">🏎️ <strong>Horsepower සටන:</strong> <span>${car1.name}</span> (${car1.horsepower} hp) VS <span>${car2.name}</span> (${car2.horsepower} hp)</div>
+                    <div class="result-row">⚡ <strong>උපරිම වේගය (Top Speed):</strong> <span>${car1.name}</span> (${car1.topSpeed} km/h) VS <span>${car2.name}</span> (${car2.topSpeed} km/h)</div>
+                    <div class="result-row">💰 <strong>මිල පරතරය:</strong> <span>${car1.name}</span> [${car1.price}] VS <span>${car2.name}</span> [${car2.price}]</div>
+                    <hr style="border: 0; border-top: 1px solid #333; margin: 15px 0;">
+                    <div class="result-row" style="font-size: 1.1rem; text-align: center; font-weight: bold;">
+                        🏆 ජයග්‍රාහකයා: <span style="color: var(--accent-red); font-size: 1.3rem;">${winner}</span> මෘගයායි! <br>
+                        <small style="color: #888; font-size: 0.8rem; font-weight: normal;">(BMW රථවල ඇති අධික යාන්ත්‍රික දෝෂ සහ Bugatti රථවල පවතින අසමසම ඉංජිනේරුමය තාක්ෂණය නිසා අවසන් තීරණය ගෙන ඇත)</small>
+                    </div>
+                `;
+                
+                battleResult.classList.remove('hidden');
+                battleResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+
+            initApp();
+        });
+    </script>
+</body>
+</html>
